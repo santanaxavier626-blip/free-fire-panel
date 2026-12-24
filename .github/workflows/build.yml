@@ -18,9 +18,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Make gradlew executable
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.2
+
+      - name: Regenerate gradlew
         run: |
-          sed -i 's/\r$//' gradlew
+          rm -f gradlew
+          gradle wrapper
           chmod +x gradlew
 
       - name: Build Debug APK
