@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
 import android.widget.*;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -37,37 +38,60 @@ public class PermissionActivity extends AppCompatActivity {
         overlayBtn.setText("Grant Overlay Permission");
         overlayBtn.setBackgroundColor(0xFF00FF88);
         overlayBtn.setTextColor(0xFF000000);
-        overlayBtn.setOnClickListener(v -> {
-            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName()));
-            startActivityForResult(intent, OVERLAY_REQUEST);
+        
+        overlayBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (!Settings.canDrawOverlays(PermissionActivity.this)) {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivityForResult(intent, OVERLAY_REQUEST);
+                    }
+                }
+            }
         });
         root.addView(overlayBtn);
 
-        View divider = new View(this);
-        divider.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 2));
-        divider.setBackgroundColor(0xFF333355);
-        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 2);
-        dp.setMargins(0, 30, 0, 30);
-        divider.setLayoutParams(dp);
-        root.addView(divider);
+        TextView step2 = new TextView(this);
+        step2.setText("\nSTEP 2: Accessibility Service");
+        step2.setTextColor(0xFFFFFFFF);
+        step2.setTextSize(16);
+        root.addView(step2);
 
-        Button nextBtn = new Button(this);
-        nextBtn.setText("NEXT → LAUNCH AIMBOT");
-        nextBtn.setBackgroundColor(0xFFFF0055);
-        nextBtn.setTextColor(0xFFFFFFFF);
-        nextBtn.setOnClickListener(v -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
-                    && !Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Grant overlay permission first!", Toast.LENGTH_SHORT).show();
-            } else {
-                startActivity(new Intent(this, MainActivity.class));
+        Button accBtn = new Button(this);
+        accBtn.setText("Enable Accessibility");
+        accBtn.setBackgroundColor(0xFF00FF88);
+        accBtn.setTextColor(0xFF000000);
+        accBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             }
         });
-        root.addView(nextBtn);
+        root.addView(accBtn);
+
+        // Divisor (corrige el error de la línea 72)
+        View divider = new View(this);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 2);
+        params.setMargins(0, 40, 0, 40);
+        divider.setLayoutParams(params);
+        divider.setBackgroundColor(0xFF444444);
+        root.addView(divider);
 
         setContentView(root);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == OVERLAY_REQUEST) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (Settings.canDrawOverlays(this)) {
+                    Toast.makeText(this, "Overlay Permission Granted!", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }
     }
 }
